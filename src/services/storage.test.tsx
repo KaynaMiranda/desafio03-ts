@@ -1,24 +1,29 @@
-import { changeLocalStorage, createLocalStorage, getAllLocalStorage } from "./storage"
+import { clearStoredUser, getStoredUser, saveStoredUser } from './storage'
 
-const dioBank = {
-    login: false
-}
+const user = { id: '1', name: 'Nathaly Souza', email: 'nath@dio.bank' }
 
-describe('storage', () => {
-    const mockSetItem = jest.spyOn(Storage.prototype, 'setItem')
-    it('Deve retornar o objeto no localStorage com a chave diobank', () => {
-        const mockGetItem = jest.spyOn(Storage.prototype, 'getItem')
-        getAllLocalStorage()
-        expect(mockGetItem).toHaveBeenCalledWith('diobank')
-    })
+beforeEach(() => localStorage.clear())
 
-    it('Deve criar o objeto no localStorage', () => {
-        createLocalStorage()
-        expect(mockSetItem).toHaveBeenCalledWith('diobank', JSON.stringify(dioBank))
-    })
+describe('armazenamento da sessão', () => {
+  it('salva e recupera os dados públicos da usuária', () => {
+    saveStoredUser(user)
 
-    it('Deve alterar o valor do objeto no localStorage', () => {
-        changeLocalStorage(dioBank)
-        expect(mockSetItem).toHaveBeenCalledWith('diobank', JSON.stringify(dioBank))
-    })
+    expect(getStoredUser()).toEqual(user)
+    expect(localStorage.getItem('diobank')).not.toContain('password')
+  })
+
+  it('não restaura uma sessão ausente ou inválida', () => {
+    expect(getStoredUser()).toBeNull()
+    localStorage.setItem('diobank', '{inválido')
+    expect(getStoredUser()).toBeNull()
+    localStorage.setItem('diobank', JSON.stringify({ login: true }))
+    expect(getStoredUser()).toBeNull()
+  })
+
+  it('remove os dados ao sair', () => {
+    saveStoredUser(user)
+    clearStoredUser()
+
+    expect(getStoredUser()).toBeNull()
+  })
 })

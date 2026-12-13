@@ -1,11 +1,17 @@
 import { api } from "../api"
 
-export const login = async (email: string): Promise<boolean> => {
-    const data: any = await api
+export interface User {
+    id: string
+    name: string
+    email: string
+}
 
-    if(email !== data.email) {
-        return false
+export const login = async (email: string, password: string): Promise<User | null> => {
+    const data = await api
+
+    if (email !== data.email || password !== data.password) {
+        return null
     }
 
-    return true
+    return { id: data.id, name: data.name, email: data.email }
 }

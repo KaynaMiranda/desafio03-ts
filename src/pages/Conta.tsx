@@ -1,30 +1,18 @@
-import { Center, SimpleGrid, Spinner } from "@chakra-ui/react"
-import { useParams, useNavigate } from "react-router-dom"
+import { Center, SimpleGrid, Spinner, Text } from "@chakra-ui/react"
+import { Link, Navigate, useParams } from "react-router-dom"
 import { useContext, useEffect, useState } from "react"
-import { api } from "../api"
+import { api, Account } from "../api"
 import CardInfo from "../components/CardInfo"
 import { AppContext } from "../components/AppContext"
 
-interface UserData {
-    email: string
-    password: string
-    name: string
-    balance: number
-    id: string
-}
-
 const Conta = () => {
-    const [ userData, setUserData ] = useState<null | UserData>()
+    const [ userData, setUserData ] = useState<Account | null>(null)
     const { id } = useParams()
-    const navigate = useNavigate()
-
-    const { isLoggedIn } = useContext(AppContext)
-
-    !isLoggedIn && navigate('/')
+    const { user } = useContext(AppContext)
 
     useEffect(() => {
         const getData = async () => {
-            const data: any | UserData = await api
+            const data = await api
             setUserData(data)
         }
 
@@ -33,15 +21,13 @@ const Conta = () => {
 
     const actualData = new Date()
 
-    if(userData && id !== userData.id) {
-        navigate('/')
-    }
+    if (!user || id !== user.id) return <Navigate to='/' replace />
   
     return (
         <Center>
             <SimpleGrid columns={2} spacing={8} paddingTop={16}>
                 {
-                    userData === undefined || userData === null ?
+                    userData === null ?
                     (  
                         <Center>
                             <Spinner size='xl' color='white'/>
@@ -51,6 +37,7 @@ const Conta = () => {
                         <>
                             <CardInfo mainContent={`Bem vinda ${userData?.name}`} content={`${actualData.getDay()} / ${actualData.getMonth()} / ${actualData.getFullYear()} ${actualData.getHours()}:${actualData.getMinutes()}`} />
                             <CardInfo mainContent='Saldo' content={`R$ ${userData.balance}`}/>
+                            <Link to='/infoconta'><Text color='white'>Informações da conta</Text></Link>
                         </>
                     )
                 }

@@ -1,15 +1,20 @@
-import { login } from "./login"
+import { login } from './login'
 
 describe('login', () => {
-
-    const mockEmail = 'nath@dio.bank'
-    it('Deve exibir um alert com boas vindas caso o email seja válido', async() => {
-        const response = await login(mockEmail)
-        expect(response).toBeTruthy()
+  it('aceita email e senha corretos', async () => {
+    await expect(login('nath@dio.bank', '123456')).resolves.toEqual({
+      id: '1',
+      name: 'Nathaly Souza',
+      email: 'nath@dio.bank'
     })
+  })
 
-    it('Deve exibir um erro caso o email seja inválido', async() => {
-        const response = await login('email@invalido.com')
-        expect(response).toBeFalsy()
-    })
+  it.each([
+    ['nath@dio.bank', 'senha-errada'],
+    ['outro@dio.bank', '123456'],
+    ['', '123456'],
+    ['nath@dio.bank', '']
+  ])('rejeita credenciais inválidas (%s)', async (email, password) => {
+    await expect(login(email, password)).resolves.toBeNull()
+  })
 })
